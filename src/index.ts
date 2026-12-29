@@ -164,3 +164,4 @@ function readKernelVersion(): string {
 
 export const KERNEL_VERSION = readKernelVersion();
 export * from './core/distribution.js';
+export * from './core/reconciliation.js';
