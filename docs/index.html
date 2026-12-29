@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>presencekit — know what the web says about you</title>
+<meta name="description" content="The rest of your marketing site, on domains you don't own. URL-first import, three independent health scores, drift. MIT kernel.">
+<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="./favicon-16.png">
+<link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+<meta property="og:title" content="presencekit">
+<meta property="og:description" content="Know what the web says about you, and when it changes.">
+<meta property="og:image" content="./brand/og-card.png">
+<link rel="stylesheet" href="./assets/tokens.css">
+<link rel="stylesheet" href="./assets/site.css">
+</head>
+<body>
+<div class="wrap">
+
+  <header class="lockup">
+    <img src="./assets/mark-ink.svg" alt="" width="34" height="34">
+    <span class="pk-wordmark">presencekit</span>
+    <span class="tagline">Know what the web says about you, and when it changes.</span>
+  </header>
+
+  <h1>The rest of your marketing site, on domains you don't own.</h1>
+  <p class="sub">Pin a listing URL. presencekit distils what the page says, scores it on three independent axes, and diffs it against the last check. MIT, zero runtime dependencies.</p>
+
+  <pre><code>npx presencekit import https://directory.example.com/partners/you
+npx presencekit check --all
+npx presencekit diff https://directory.example.com/partners/you</code></pre>
+
+  <h2>Three ways to manage listings</h2>
+  <p><strong>Find existing profiles.</strong> Import known URLs or connect a discovery provider to suggest listings for review.</p>
+  <p><strong>Get listed.</strong> Track applications from target through review to publication. Your team handles submission.</p>
+  <p><strong>Keep listings accurate.</strong> Flag changes and compare public copy with approved facts. Drafting corrections and managing approved updates are planned.</p>
+  <p><a href="https://github.com/lefthookhq/presencekit/blob/main/docs/listing-workflows.md">See the workflows and current capabilities</a></p>
+
+  <h2>Three dots, never one score</h2>
+  <p>Allowed · content · performance. Each axis is scored on its own and can name the checks that produced it; a perfectly compliant listing with no traffic is <em>healthy, quiet</em>, and a single number hides exactly that case. Orange only ever means one thing: <span class="pk-drift">this moved</span>.</p>
+
+  <div class="axes-demo">
+    <figure>
+      <span class="pk-axes"><i></i><i></i><i></i></span>
+      <figcaption>healthy, quiet</figcaption>
+    </figure>
+    <figure>
+      <span class="pk-axes"><i></i><i data-state="miss"></i><i></i></span>
+      <figcaption>performance unknown</figcaption>
+    </figure>
+    <figure>
+      <span class="pk-axes"><i></i><i data-state="warn"></i><i data-state="miss"></i></span>
+      <figcaption>content drifted</figcaption>
+    </figure>
+  </div>
+
+  <table>
+    <caption>Example listing checks</caption>
+    <thead><tr><th>Destination</th><th>Kind</th><th>Allowed</th><th>Content</th><th>Performance</th><th>Last checked</th><th>Drift</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>directory.example.com/partners/acme</td><td>partner directory</td>
+        <td><span class="pk-axes"><i></i></span> 100</td>
+        <td><span class="pk-axes"><i></i></span> 100</td>
+        <td><span class="pk-axes"><i data-state="miss"></i></span> unknown</td>
+        <td>2 minutes ago</td><td>none</td>
+      </tr>
+      <tr>
+        <td>marketplace.example.org/apps/acme</td><td>marketplace</td>
+        <td><span class="pk-axes"><i></i></span> 90</td>
+        <td><span class="pk-axes"><i data-state="warn"></i></span> 43</td>
+        <td><span class="pk-axes"><i data-state="miss"></i></span> unknown</td>
+        <td>4 minutes ago</td><td class="pk-drift">changed · description</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>What is open, what is hosted</h2>
+  <p>The MIT package includes import, health checks, comparisons, status tracking and the <code>DiscoveryProvider</code> interface. Bring your own provider or start with known URLs. The default provider returns no suggestions. Hosted services can add scheduling and a maintained directory dataset.</p>
+
+  <h2>Beacon</h2>
+  <p>This site and the repository share one identity: <strong>Beacon</strong>, drawn in DM Sans 700 with tight tracking on warm paper. The tokens are in <code>brand/tokens.css</code>; the <a href="./assets/fonts/OFL.txt">DM Sans license</a> ships with the webfont.</p>
+  <div class="swatches">
+    <div class="swatch"><div style="background:var(--pk-paper)"></div><span>paper · #F6F2E8</span></div>
+    <div class="swatch"><div style="background:var(--pk-ink)"></div><span>ink · #18332C</span></div>
+    <div class="swatch"><div style="background:var(--pk-accent)"></div><span>accent · #E76E35 (change only)</span></div>
+    <div class="swatch"><div style="background:var(--pk-surface)"></div><span>surface · #FFFFFF</span></div>
+  </div>
+
+  <footer>
+    presencekit · MIT · <a href="../README.md">README</a> · <a href="https://github.com/lefthookhq/presencekit">lefthookhq/presencekit</a>
+  </footer>
+</div>
+</body>
+</html>

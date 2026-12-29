@@ -1,0 +1,92 @@
+name: release
+
+on:
+  push:
+    branches: [main]
+  # Publishing is a human decision. A push to main runs the read-only deploy bars and stops there;
+  # the `release` job below can only start from this event, only with this boolean set to true, and the
+  # default is false — so the default dispatch is a rehearsal that publishes nothing.
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Publish presencekit to npm (and open/advance the release PR). Leave false to rehearse the gate only."
+        type: boolean
+        required: false
+        default: false
+
+concurrency: ${{ github.workflow }}-${{ github.ref }}
+
+# Default read-only: nothing in this workflow may write unless a job asks for it, and only the
+# guarded `release` job does. A token that can push is a token that can publish by accident.
+permissions:
+  contents: read
+
+jobs:
+  # The four deploy bars as one gate (docs/deploy-bars.md). The publish job is `needs:` this
+  # one, so a version cannot reach npm from a tree that fails clean install, tarball install, the
+  # honesty funnel, or the README quickstart. Nothing in this job writes to a registry.
+  deploy-bars:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # proof:clean archives HEAD with git; a shallow clone cannot
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.12.1 # package.json "packageManager" — the toolchain that wrote the lockfile
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.22.2 # the declared engines floor (^22.22.2), not "latest 22"
+          cache: pnpm
+      - run: pnpm check:repository
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm proof:deploy
+
+  release:
+    # Four conditions, all required, and none of them can be satisfied by a push: the job runs only
+    # from a manual dispatch, only with the opt-in checked (`inputs.publish`, boolean, default false),
+    # only on main, and only in this repository (so a fork dispatch never reaches the npm identity).
+    # Versioning lives here too, so a `chore: release` PR is opened by a human decision as well.
+    if: github.repository == 'lefthookhq/presencekit' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.publish == true
+    needs: deploy-bars
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write # changesets/action pushes the version commit and tags
+      pull-requests: write # …and opens the release PR
+      id-token: write # npm provenance / trusted publishing
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.12.1 # one toolchain for install, build, test and publish
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.22.2
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+      # Trusted publishing, made explicit. pnpm 10.12.1 has no OIDC of its own: `pnpm publish` packs
+      # the tarball and shells out to the npm binary on PATH (or pnpm's `npm-path` setting), so the npm
+      # that mints the token must be npm ≥ 11.5.1. Node 22.22.2 ships npm 10.9.7, so pin npm 11 — here
+      # and nowhere else, the read-only gate never gets a second npm. `release:preflight` then executes
+      # the binary that path would actually run and fails closed if it cannot meet the floor.
+      - name: Pin the npm CLI trusted publishing needs
+        run: npm install --global npm@11.21.3 --no-audit --no-fund
+      - name: Preflight — the publishing path's npm can mint a token
+        run: node scripts/release-preflight.mjs
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - uses: changesets/action@v1
+        with:
+          publish: pnpm changeset publish
+          version: pnpm changeset version
+          commit: "chore: release"
+          title: "chore: release"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NPM_CONFIG_PROVENANCE: "true"

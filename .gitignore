@@ -1,0 +1,22 @@
+node_modules/
+dist/
+.data/
+# A store the CLI writes for the documented `--store fs:./.presencekit` quickstart. It is data, not
+# source: it must never be committed (deploy bar #1 asserts the packed tree carries none).
+.presencekit/
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-*
+.env
+.env.*
+!.env.example
+.agents/
+.claude/
+.codex/
+/REVIEW.md
+/REVIEW[0-9]*.md
+.DS_Store
+*.tsbuildinfo

@@ -1,0 +1,126 @@
+{
+  "name": "presencekit",
+  "version": "0.0.0",
+  "description": "Presence/listings engine kernel: URL-first import, three independent health scores, drift detection, discovery as a port.",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@10.12.1",
+  "engines": {
+    "node": "^22.22.2 || ^24.15.0 || >=26"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "presencekit": "./dist/cli/main.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./adapters/fs": {
+      "types": "./dist/adapters/store-fs.d.ts",
+      "import": "./dist/adapters/store-fs.js"
+    },
+    "./adapters/sqlite": {
+      "types": "./dist/adapters/store-sqlite.d.ts",
+      "import": "./dist/adapters/store-sqlite.js"
+    },
+    "./adapters/postgres": {
+      "types": "./dist/adapters/store-postgres.d.ts",
+      "import": "./dist/adapters/store-postgres.js"
+    },
+    "./adapters/memory": {
+      "types": "./dist/adapters/store-memory.d.ts",
+      "import": "./dist/adapters/store-memory.js"
+    },
+    "./adapters/http": {
+      "types": "./dist/adapters/fetch-http.d.ts",
+      "import": "./dist/adapters/fetch-http.js"
+    },
+    "./mcp": {
+      "types": "./dist/mcp/server.d.ts",
+      "import": "./dist/mcp/server.js"
+    },
+    "./client": {
+      "types": "./dist/client.d.ts",
+      "import": "./dist/client.js"
+    },
+    "./headless": {
+      "types": "./dist/headless.d.ts",
+      "import": "./dist/headless.js"
+    },
+    "./browser": {
+      "types": "./dist/browser.d.ts",
+      "import": "./dist/browser.js"
+    },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "import": "./dist/react.js"
+    },
+    "./listings.css": "./dist/listings.css",
+    "./ports": {
+      "types": "./dist/ports.d.ts",
+      "import": "./dist/ports.js"
+    },
+    "./domain": {
+      "types": "./dist/domain.d.ts",
+      "import": "./dist/domain.js"
+    },
+    "./application": {
+      "types": "./dist/application.d.ts",
+      "import": "./dist/application.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node -e \"require('node:fs').copyFileSync('src/listings.css','dist/listings.css')\"",
+    "check": "tsc -p tsconfig.json --noEmit",
+    "check:repository": "node scripts/check-repository.mjs",
+    "test": "node --test test/*.test.mjs",
+    "pretest": "npm run build",
+    "proof:install": "node scripts/install-proof.mjs",
+    "proof:quickstart": "node scripts/quickstart-proof.mjs",
+    "proof:clean": "node scripts/clean-install-proof.mjs",
+    "proof:deploy": "node scripts/deploy-bars.mjs",
+    "proof:honest": "node scripts/honesty-proof.mjs",
+    "release:preflight": "node scripts/release-preflight.mjs",
+    "prepublishOnly": "npm run build && node --test test/*.test.mjs"
+  },
+  "keywords": [
+    "listings",
+    "presence",
+    "partner-directories",
+    "health",
+    "drift",
+    "monitoring"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lefthookhq/presencekit.git"
+  },
+  "devDependencies": {
+    "@changesets/cli": "^2.31.1",
+    "@types/node": "^22.20.7",
+    "@types/react": "^18.3.32",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "typescript": "^5.9.3"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "peerDependencies": {
+    "react": "^18.2.0 || ^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  }
+}

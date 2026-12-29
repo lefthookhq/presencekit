@@ -1,0 +1,47 @@
+/* presencekit — Beacon tokens. Import once; do not redefine per-page. */
+:root{
+  --pk-paper:#F6F2E8;
+  --pk-surface:#FFFFFF;
+  --pk-ink:#18332C;
+  --pk-ink-soft:rgba(24,51,44,.62);
+  --pk-accent:#E76E35;
+  --pk-rule:rgba(24,51,44,.12);
+  --pk-ok:#18332C;
+  --pk-warn:#E76E35;
+  --pk-miss:rgba(138,138,138,.60);
+
+  --pk-font:"DM Sans","Sora",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --pk-wordmark-weight:700;
+  --pk-wordmark-tracking:-0.02em;
+
+  --pk-radius:10px;
+  --pk-rule-w:1px;
+  --pk-space-1:4px; --pk-space-2:8px; --pk-space-3:12px;
+  --pk-space-4:16px; --pk-space-5:24px; --pk-space-6:32px; --pk-space-7:48px;
+}
+
+body{
+  background:var(--pk-paper);
+  color:var(--pk-ink);
+  font-family:var(--pk-font);
+  font-variant-numeric:tabular-nums;
+  -webkit-font-smoothing:antialiased;
+}
+
+.pk-wordmark{
+  font-family:var(--pk-font);
+  font-weight:var(--pk-wordmark-weight);
+  letter-spacing:var(--pk-wordmark-tracking);
+  color:var(--pk-ink);
+}
+
+/* three independent health axes — never one score */
+.pk-axes{display:inline-flex;gap:4px}
+.pk-axes i{width:7px;height:7px;border-radius:50%;background:var(--pk-ok);display:block}
+.pk-axes i[data-state="miss"]{background:var(--pk-miss)}
+.pk-axes i[data-state="warn"]{background:var(--pk-warn)}
+
+.pk-drift{
+  color:var(--pk-accent);
+  font-weight:500;
+}

@@ -1,0 +1,28 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # the declared floor, not "latest 22": a matrix of 22 proves nothing about ^22.22.2
+        node: ['22.22.2', '24.15.0']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.12.1 # package.json "packageManager" — one toolchain for dev, CI and release
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: pnpm
+      - run: pnpm check:repository
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm test

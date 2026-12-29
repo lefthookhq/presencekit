@@ -1,0 +1,6 @@
+{
+  "name": "Acme Widgets",
+  "aliases": ["Acme Widget Company"],
+  "shellNames": ["Partner Directory"],
+  "note": "Shared fixtures for the identity policy suite: the host's expectation (what the listing is called, what else it has been called, and the name the surface uses for itself) is ordinary data, not a vendor rule."
+}
