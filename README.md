@@ -183,6 +183,31 @@ Everything external is a port, so a host can swap any of them without touching t
 | `ProgramRulesProvider` | per-program submission rules; overrides the per-type default | `TYPE_PROFILES` defaults per `ListingType` |
 | `PerformanceProvider` | referral sessions / conversions | none (axis reports `unknown`) |
 
+## Plan distribution for one workspace
+
+Use `planDistribution` from `presencekit/domain` or `presencekit` to compare a destination catalog with authorized listing records. One service can offer several surfaces. For example, a published server on a registry leaves the app marketplace opportunity open.
+
+```js
+import { planDistribution } from 'presencekit/domain';
+
+const rows = planDistribution({
+  destinations: [{ id: 'hub', name: 'Example Hub', types: ['registry', 'marketplace'] }],
+  strategies: [
+    { ecosystem: 'mcp', priority: 'active', targets: [{ destinationId: 'hub', type: 'registry' }] },
+    { ecosystem: 'apps', priority: 'planned', targets: [{ destinationId: 'hub', type: 'marketplace' }] },
+  ],
+  listings: [{
+    id: 'lst_1', url: 'https://hub.example/servers/sample', status: 'live',
+    ecosystem: 'mcp', destinationId: 'hub', type: 'registry',
+  }],
+});
+console.log(rows.map(row => row.opportunity)); // [false, true]
+```
+
+Resolve workspace access before calling the planner. Pass only the records explicitly mapped to a target within that workspace. A target can have several records, each with its own status. An unfilled active or planned target is an opportunity. Only active targets should drive discovery. Deferred and excluded strategies retain existing evidence without suggesting new work. The planner never performs network requests, writes data or changes an existing listing's scoring profile.
+
+Use a unique lowercase slug for each ecosystem and destination. Target types include all existing listing types plus `directory`, `registry` and `repository`. Use `validateDistribution(input)` to check decoded data before saving. Both functions throw `TypeError` for duplicate associations, unsupported targets or invalid evidence. A supplied URL identifies the record and requires independent verification before marking it live.
+
 ## Health: three axes, each able to name its checks
 
 Axis states are `healthy`, `degraded`, `unhealthy`, `unknown` and **`blocked`**. `blocked` is not a
