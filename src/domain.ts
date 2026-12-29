@@ -8,3 +8,4 @@ export { canTransition, assertTransition, LISTING_STATUSES } from './core/status
 export { nextStepFor, summariseSteps } from './core/nextstep.js';
 export type { NextStep, NextStepInput } from './core/nextstep.js';
 export * from './core/distribution.js';
+export * from './core/reconciliation.js';

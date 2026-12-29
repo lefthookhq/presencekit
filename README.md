@@ -208,6 +208,27 @@ Resolve workspace access before calling the planner. Pass only the records expli
 
 Use a unique lowercase slug for each ecosystem and destination. Target types include all existing listing types plus `directory`, `registry` and `repository`. Use `validateDistribution(input)` to check decoded data before saving. Both functions throw `TypeError` for duplicate associations, unsupported targets or invalid evidence. A supplied URL identifies the record and requires independent verification before marking it live.
 
+## Reconcile a discovery candidate
+
+After discovery, use `reconcileListing` to triage one candidate against a single workspace. The host supplies trusted identity fields, a scoped inventory, and evidence extracted by a provider adapter from one structured directory entry. Display names, mentions, provider confidence and free text cannot establish identity.
+
+```js
+import { reconcileListing } from 'presencekit/domain';
+
+const result = reconcileListing({
+  url: 'https://hub.example/servers/sample',
+  expected: { server: 'io.example/sample', repository: 'https://git.example/tools/sample' },
+  outcome: 'found',
+  record: { server: 'io.example/sample' },
+  trackedUrls: [],
+});
+console.log(result.status, result.matched); // confirmed ['server']
+```
+
+Use a namespaced MCP `server` identifier or an HTTPS `repository` or `endpoint` URL without credentials, query or fragment. Repository URLs may omit the trailing slash. Endpoint paths are exact. Supply all known anchors. A matching anchor with no conflicts confirms identity. Missing or conflicting evidence stays ambiguous. The output names matched and conflicting fields without returning raw values.
+
+An exact inventory URL returns `tracked` first. Otherwise, report `blocked` for access restrictions, `unreachable` for failed requests, and `not_found` only for explicit negative results (yielding `no_match` for that candidate). The function never fetches, persists or submits anything. Confirmation leaves review and import to the caller.
+
 ## Health: three axes, each able to name its checks
 
 Axis states are `healthy`, `degraded`, `unhealthy`, `unknown` and **`blocked`**. `blocked` is not a
